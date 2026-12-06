@@ -1,16 +1,9 @@
-@import "./moonlight-art.css";
+@import "./themes.css";
+@import "./scene-art.css";
+@import "./player-marks.css";
 
 :root {
-  color-scheme: dark;
-  --page: #0e1431;
-  --ink: #fff3d9;
-  --muted-ink: #e2d4f6;
-  --gold: #ffcf85;
-  --lavender: #dfc2ff;
-  --border: #a69bd8;
-  --panel: linear-gradient(155deg, #30345c 0%, #191d40 72%, #30244e 100%);
-  --tile: linear-gradient(145deg, #262c57, #141b3d 68%, #332858);
-  --focus: #fff0a9;
+  color-scheme: var(--scheme);
 }
 
 *, *::before, *::after {
@@ -23,7 +16,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--body-font);
   line-height: 1.35;
 }
 
@@ -35,18 +28,21 @@ body {
 
 .page-heading {
   display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
   justify-items: center;
-  gap: 0.32rem;
+  gap: 0.32rem clamp(0.5rem, 1.4vw, 1rem);
   margin-bottom: 0.85rem;
   text-align: center;
 }
 
 .heading-mark {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
   gap: 0.62rem;
-  color: var(--gold);
-  filter: drop-shadow(0 0 0.38rem #ffb96090);
+  color: var(--cat-color);
+  filter: drop-shadow(0 0 0.38rem var(--paw-shadow));
 }
 
 .heading-mark::before,
@@ -64,24 +60,52 @@ body {
 }
 
 .page-heading h1 {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--ink);
+  font-family: var(--title-font);
   font-size: clamp(2.15rem, 10.3vw, 3rem);
-  font-style: italic;
+  font-style: var(--title-style);
   line-height: 0.98;
   letter-spacing: -0.055em;
-  text-shadow: 0 2px #784f50, 0 0 1.15rem #ffb66d74;
+  text-shadow: var(--title-shadow);
+  text-transform: var(--title-transform);
 }
 
 .heading-ribbon {
+  align-self: center;
   margin: 0.2rem 0 0;
   padding: 0.3rem 1.25rem 0.37rem;
-  border: 1px solid #aa8ce0;
-  background: linear-gradient(140deg, #7760a4, #4d387c 58%, #684590);
-  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+  border: 1px solid var(--ribbon-border);
+  background: var(--ribbon-fill);
+  clip-path: var(--ribbon-cut);
   font-size: clamp(0.95rem, 2.2vw, 1.65rem);
   font-weight: 700;
-  text-shadow: 0 1px 2px #211539;
+  text-shadow: var(--ribbon-shadow);
+}
+
+.theme-picker {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.theme-picker select {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--secondary-border);
+  border-radius: var(--panel-radius, 0.55rem);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
 }
 
 .game {
@@ -116,8 +140,8 @@ body {
   justify-content: space-between;
   gap: 0.25rem;
   padding: 0.34rem 0.43rem;
-  border: 1px solid #7569a1;
-  border-radius: 0.75rem;
+  border: 1px solid var(--score-border);
+  border-radius: var(--score-radius, 0.75rem);
   background: var(--panel);
 }
 
@@ -133,18 +157,18 @@ body {
 
 .scoreboard dd {
   margin: 0;
-  color: var(--mark-color, var(--lavender));
+  color: var(--mark-color, var(--dog-color));
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
 [data-player="cat"] {
-  --mark-color: var(--gold);
+  --mark-color: var(--cat-color);
 }
 
 [data-player="dog"] {
-  --mark-color: var(--lavender);
+  --mark-color: var(--dog-color);
 }
 
 .player-mark {
@@ -152,12 +176,12 @@ body {
   flex: none;
   width: 1.8rem;
   height: auto;
-  color: var(--mark-color, var(--lavender));
-  filter: drop-shadow(0 0 0.28rem currentColor);
+  color: var(--mark-color, var(--dog-color));
+  filter: var(--mark-filter);
 }
 
 .draw-mark::before {
-  color: var(--gold);
+  color: var(--cat-color);
   font-size: 1.45em;
   line-height: 1;
   content: "✧";
@@ -172,10 +196,10 @@ body {
   gap: 0.5rem;
   margin: 0;
   padding: 0.3rem 0.6rem;
-  border: 1px solid var(--mark-color, var(--lavender));
-  border-radius: 0.83rem;
-  background: linear-gradient(150deg, #2c2c4b, #161b37 66%, #29203f);
-  box-shadow: 0 0 0.9rem #ffb75b30, inset 0 0 0.8rem #ffce8426;
+  border: 1px solid var(--mark-color, var(--dog-color));
+  border-radius: var(--panel-radius, 0.83rem);
+  background: var(--status-fill);
+  box-shadow: var(--status-shadow);
   font-size: 1.12rem;
   font-weight: 700;
   text-align: center;
@@ -191,10 +215,10 @@ body {
   justify-self: center;
   gap: clamp(0.35rem, 0.8vw, 0.75rem);
   padding: clamp(0.55rem, 1.1vw, 1.12rem);
-  border: 2px solid #c5b9f4;
-  border-radius: clamp(1.3rem, 2.8vw, 3rem);
-  background: linear-gradient(150deg, #555896, #242950 37%, #322d65 70%, #564473);
-  box-shadow: inset 0 0 1.1rem #ddd6ff57, 0 0 1.5rem #a69bff5c, 0 0.45rem 1.8rem #05051d9c;
+  border: 2px solid var(--board-border);
+  border-radius: var(--board-radius, clamp(1.3rem, 2.8vw, 3rem));
+  background: var(--board-fill);
+  box-shadow: var(--board-shadow);
 }
 
 .square,
@@ -210,10 +234,10 @@ body {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: clamp(0.72rem, 1.5vw, 1.4rem);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--tile-radius, clamp(0.72rem, 1.5vw, 1.4rem));
   background: var(--tile);
-  box-shadow: inset 0 0 0.75rem #a69bc120, 0 0.12rem 0.18rem #0a0d29a6;
+  box-shadow: var(--tile-shadow);
 }
 
 .square[aria-disabled="true"] {
@@ -224,7 +248,7 @@ body {
   width: 76%;
   max-width: 7rem;
   max-height: 76%;
-  filter: drop-shadow(0 0 0.28rem currentColor) drop-shadow(0 0 0.65rem currentColor);
+  filter: var(--tile-mark-filter);
 }
 
 .game-actions {
@@ -236,7 +260,7 @@ body {
 
 .game-actions button {
   padding: 0.3rem 0.25rem;
-  border-radius: 999px;
+  border-radius: var(--action-radius);
   font-size: clamp(0.84rem, 3.7vw, 1.1rem);
   font-weight: 700;
   line-height: 1.2;
@@ -245,27 +269,32 @@ body {
 
 .game-actions button span {
   margin-inline-end: 0.18rem;
-  color: var(--gold);
+  color: currentColor;
 }
 
 .new-game {
-  border: 1px solid #ffdfa3;
-  background: linear-gradient(160deg, #97577b, #5b326e 62%, #7f4f8c);
-  box-shadow: inset 0 0 0.65rem #ffbf81aa, 0 0 0.8rem #ffbd7447;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-fill);
+  box-shadow: var(--primary-shadow);
+}
+
+.game-actions .new-game {
+  color: var(--primary-ink);
 }
 
 .reset-scores {
-  border: 1px solid #bd9be7;
-  background: linear-gradient(150deg, #3e376c, #251f4c 65%, #49336d);
-  box-shadow: inset 0 0 0.6rem #c3a4ff40;
+  border: 1px solid var(--secondary-border);
+  background: var(--secondary-fill);
+  box-shadow: var(--secondary-shadow);
 }
 
 .game-actions .reset-scores span {
-  color: var(--lavender);
+  color: var(--dog-color);
 }
 
 .square:focus-visible,
-.game-actions button:focus-visible {
+.game-actions button:focus-visible,
+.theme-picker select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -288,7 +317,7 @@ body {
 @media (max-width: 54.99rem) and (max-height: 700px) {
   .game-page {
     width: min(100%, clamp(16rem, calc(100svh - 21rem), 22rem));
-    padding-bottom: clamp(1rem, 6svh, 3rem);
+    padding-bottom: clamp(0.85rem, 3.5svh, 1.75rem);
   }
 
   .paw-mark {
@@ -297,6 +326,13 @@ body {
 
   .page-heading h1 {
     font-size: clamp(1.9rem, min(9vw, 6.5svh), 3rem);
+  }
+}
+
+@media (width < 36rem) {
+  .heading-ribbon,
+  .theme-picker {
+    grid-column: 1 / -1;
   }
 }
 
@@ -449,16 +485,16 @@ body {
   .score-panel {
     margin-top: clamp(0.7rem, 2vh, 1.4rem);
     padding: clamp(0.65rem, 1.5vw, 1.2rem);
-    border: 1px solid var(--gold);
-    border-radius: clamp(1.2rem, 2.5vw, 2rem);
+    border: 1px solid var(--cat-color);
+    border-radius: var(--panel-radius, clamp(1.2rem, 2.5vw, 2rem));
     background: var(--panel);
-    box-shadow: inset 0 0 1rem #cbb9f935, 0 0 1.2rem #f8c38129;
+    box-shadow: var(--panel-shadow);
   }
 
   .score-panel h2 {
     margin: 0 0 0.65rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid #d4a66685;
+    border-bottom: 1px solid var(--score-divider);
     text-align: center;
     font-size: clamp(1.25rem, 2.1vw, 2rem);
   }
@@ -470,7 +506,7 @@ body {
 
   .scoreboard > div {
     padding: 0.33rem 0.52rem;
-    border-radius: 999px;
+    border-radius: var(--score-radius, 999px);
   }
 
   .scoreboard dt {
@@ -481,8 +517,8 @@ body {
     min-width: 2.1rem;
     padding: 0.13rem 0.38rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
-    background: #1c1a41;
+    border-radius: var(--score-radius, 999px);
+    background: var(--score-value-fill);
     text-align: center;
     font-size: clamp(1.03rem, 1.6vw, 1.35rem);
   }
@@ -490,7 +526,7 @@ body {
   .round-status {
     min-height: 3.3rem;
     margin-top: clamp(0.7rem, 3vh, 2rem);
-    border-radius: 1.3rem;
+    border-radius: var(--panel-radius, 1.3rem);
     font-size: clamp(1.05rem, 2vw, 1.75rem);
   }
 
@@ -511,12 +547,12 @@ body {
 
 @media (hover: hover) {
   .square[aria-disabled="false"]:hover {
-    border-color: var(--lavender);
-    background: linear-gradient(145deg, #3d4378, #222950 68%, #46376d);
+    border-color: var(--dog-color);
+    background: var(--tile-hover);
   }
 
   .game-actions button:hover {
     border-color: var(--ink);
-    box-shadow: inset 0 0 0.75rem #ffe4aa7a, 0 0 0.85rem #ffc98552;
+    box-shadow: var(--action-hover-shadow);
   }
 }

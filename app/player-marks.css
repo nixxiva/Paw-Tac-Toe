@@ -1,0 +1,10 @@
+.player-mark [data-mark-theme] {
+  display: none;
+}
+
+:root:not([data-theme]) .player-mark [data-mark-theme="moonlight-garden"],
+:root[data-theme="moonlight-garden"] .player-mark [data-mark-theme="moonlight-garden"],
+:root[data-theme="pixel-arcade"] .player-mark [data-mark-theme="pixel-arcade"],
+:root[data-theme="cozy-home"] .player-mark [data-mark-theme="cozy-home"] {
+  display: inline;
+}

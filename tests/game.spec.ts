@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { defaultTheme, themes } from "../app/themes.ts";
 
 test("plays a win with the keyboard and starts a fresh round", async ({ page }) => {
   await page.goto("/");
@@ -12,6 +13,8 @@ test("plays a win with the keyboard and starts a fresh round", async ({ page }) 
   await expect(cells).toHaveCount(9);
   await expect(status).toHaveText("Cats' turn");
 
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Theme" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(cells.nth(0)).toBeFocused();
   await expect(cells.nth(0)).toHaveCSS("outline-style", "solid");
@@ -161,6 +164,123 @@ test("keeps, resets, and clears the three scores at the right time", async ({ pa
   await expect(scoreboard).toHaveText(/^Cats\s*1\s*Dogs\s*0\s*Draws\s*0$/);
   await page.reload();
   await expect(scoreboard).toHaveText(/^Cats\s*0\s*Dogs\s*0\s*Draws\s*0$/);
+});
+
+test("switches artwork and marks without interrupting the match", async ({ page }) => {
+  await page.goto("/");
+
+  const themePicker = page.getByRole("combobox", { name: "Theme" });
+  const board = page.getByRole("group", { name: "Tic-tac-toe board" });
+  const cells = board.getByRole("button");
+  const scoreboard = page.getByRole("region", { name: "Scoreboard" }).locator("dl");
+  const status = page.getByRole("status");
+
+  await expect(themePicker).toHaveValue(defaultTheme);
+  await expect(themePicker.getByRole("option")).toHaveText(themes.map(({ label }) => label));
+
+  for (const index of [0, 3, 1, 4, 2]) {
+    await cells.nth(index).click();
+  }
+  await expect(status).toHaveText("Cats win!");
+  await page.getByRole("button", { name: "New Game" }).click();
+  await cells.nth(4).click();
+  await cells.nth(0).click();
+
+  const colors = new Set<string>();
+  await themePicker.focus();
+  for (const { id } of [...themes.slice(1), themes[0]]) {
+    await themePicker.selectOption(id);
+    await expect(themePicker).toHaveValue(id);
+    await expect(themePicker).toBeFocused();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", id);
+
+    const appearance = await page.locator("body").evaluate((body) => ({
+      color: getComputedStyle(body).backgroundColor,
+      artwork: getComputedStyle(body, "::before").backgroundImage,
+    }));
+    const artworkPath = `/${id}.webp`;
+    expect(appearance.artwork).toContain(artworkPath);
+    expect((await page.request.head(artworkPath)).ok()).toBe(true);
+    colors.add(appearance.color);
+
+    await expect(cells.nth(0)).toHaveAccessibleName("Row 1, column 1, Dog");
+    await expect(cells.nth(4)).toHaveAccessibleName("Row 2, column 2, Cat");
+    await expect(board.locator("[data-mark-theme]").filter({ visible: true })).toHaveCount(2);
+    await expect(board.locator(`[data-mark-theme="${id}"]`).filter({ visible: true })).toHaveCount(2);
+    await expect(status).toHaveText("Cats' turn");
+    await expect(scoreboard).toHaveText(/^Cats\s*1\s*Dogs\s*0\s*Draws\s*0$/);
+  }
+  expect(colors.size).toBe(themes.length);
+
+  await cells.nth(1).click();
+  await expect(cells.nth(1)).toHaveAccessibleName("Row 1, column 2, Cat");
+  await expect(status).toHaveText("Dogs' turn");
+  await themePicker.selectOption(themes[1].id);
+  await page.reload();
+  await expect(themePicker).toHaveValue(defaultTheme);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", defaultTheme);
+});
+
+test.describe("theme layouts", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("keeps the game and theme picker usable across screen sizes", async ({ page }) => {
+    const viewports = [
+      { width: 390, height: 600 },
+      { width: 960, height: 1440 },
+      { width: 1280, height: 560 },
+    ];
+    await page.setViewportSize(viewports[0]);
+    await page.goto("/");
+
+    const themePicker = page.getByRole("combobox", { name: "Theme" });
+    const board = page.getByRole("group", { name: "Tic-tac-toe board" });
+    const cells = board.getByRole("button");
+    const newGame = page.getByRole("button", { name: "New Game" });
+    const resetScores = page.getByRole("button", { name: "Reset Scores" });
+    const controls = cells.or(themePicker).or(newGame).or(resetScores);
+    const sections = [
+      page.getByRole("heading", { name: "Paw-Tac-Toe" }),
+      page.getByRole("region", { name: "Scoreboard" }),
+      page.getByRole("status"),
+      board,
+      themePicker,
+      newGame,
+      resetScores,
+    ];
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      for (const { id, label } of themes) {
+        await test.step(`${label} at ${viewport.width} × ${viewport.height}`, async () => {
+          await themePicker.selectOption(id);
+          const size = await board.evaluate((element) => ({
+            boardWidth: element.clientWidth,
+            boardHeight: element.clientHeight,
+            width: document.documentElement.scrollWidth,
+            height: document.documentElement.scrollHeight,
+          }));
+          expect(size.boardHeight).toBe(size.boardWidth);
+          expect({ width: size.width, height: size.height }).toEqual(viewport);
+
+          for (const section of sections) {
+            await expect(section).toBeInViewport({ ratio: 1 });
+          }
+
+          const targetSizes = await controls.evaluateAll((elements) => elements.map((element) => {
+            const { width, height } = element.getBoundingClientRect();
+            return Math.min(width, height);
+          }));
+          expect(targetSizes).toHaveLength(12);
+          expect(Math.min(...targetSizes)).toBeGreaterThanOrEqual(44);
+        });
+      }
+    }
+
+    await page.setViewportSize(viewports[0]);
+    await cells.first().tap();
+    await expect(cells.first()).toHaveAccessibleName("Row 1, column 1, Cat");
+  });
 });
 
 for (const { width, height, fitHeight } of [
@@ -318,6 +438,8 @@ test("can scroll to the controls with the keyboard in a very short desktop windo
   await page.setViewportSize({ width: 1200, height: 300 });
   await page.goto("/");
 
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Theme" })).toBeFocused();
   const resetScores = page.getByRole("button", { name: "Reset Scores" });
   for (let tab = 0; tab < 11; tab++) {
     await page.keyboard.press("Tab");

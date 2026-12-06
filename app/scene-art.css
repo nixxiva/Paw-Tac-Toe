@@ -9,7 +9,7 @@ body::after {
   z-index: -1;
   inset-inline: 0;
   height: min(100%, 28vw);
-  background: url("/moonlight-garden.webp") no-repeat;
+  background: var(--scene-art) no-repeat;
   background-size: 100% auto;
   pointer-events: none;
   content: "";
@@ -39,7 +39,7 @@ body::after {
     inset-block-end: 0;
     width: 25vw;
     height: min(100%, 20vw);
-    background: url("/moonlight-garden.webp") no-repeat;
+    background: var(--scene-art) no-repeat;
     background-size: 64vw auto;
     mask-composite: intersect;
     pointer-events: none;
