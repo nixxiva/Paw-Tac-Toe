@@ -1,0 +1,60 @@
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before,
+body::after {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  height: min(100%, 28vw);
+  background: url("/moonlight-garden.webp") no-repeat;
+  background-size: 100% auto;
+  pointer-events: none;
+  content: "";
+}
+
+body::before {
+  inset-block-start: 0;
+  background-position: center top;
+  mask-image: linear-gradient(#000 48%, transparent);
+}
+
+body::after {
+  inset-block-end: 0;
+  background-position: center bottom;
+  mask-image: linear-gradient(transparent, #000 32%);
+}
+
+@media (36rem <= width < 55rem) and (max-height: 650px) {
+  body::after {
+    display: none;
+  }
+
+  .game-page::before,
+  .game-page::after {
+    position: absolute;
+    z-index: -1;
+    inset-block-end: 0;
+    width: 25vw;
+    height: min(100%, 20vw);
+    background: url("/moonlight-garden.webp") no-repeat;
+    background-size: 64vw auto;
+    mask-composite: intersect;
+    pointer-events: none;
+    content: "";
+  }
+
+  .game-page::before {
+    inset-inline-start: 0;
+    background-position: -3vw bottom;
+    mask-image: linear-gradient(transparent, #000 28%), linear-gradient(90deg, #000 74%, transparent);
+  }
+
+  .game-page::after {
+    inset-inline-end: 0;
+    background-position: right bottom;
+    mask-image: linear-gradient(transparent, #000 28%), linear-gradient(270deg, #000 74%, transparent);
+  }
+}
