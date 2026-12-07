@@ -80,7 +80,7 @@ test.describe("phone-sized touch play", () => {
       await cells.nth(index).tap();
     }
 
-    await expect(status).toHaveText("It's a draw.");
+    await expect(status).toHaveText("It's a draw!");
     await expect(board.getByRole("button", { name: /, winning tile$/ })).toHaveCount(0);
     await newGame.tap();
     await expect(cells.nth(0)).toBeFocused();
@@ -176,10 +176,10 @@ test("shows the draw announcement with both players and clears it for a new roun
     await cells.nth(index).click();
   }
 
-  await expect(page.getByRole("status")).toHaveText("It's a draw.");
+  await expect(page.getByRole("status")).toHaveText("It's a draw!");
   await expect(scoreboard).toHaveText(/^Cats\s*0\s*Dogs\s*0\s*Draws\s*1$/);
   await expect(announcement).toBeVisible();
-  await expect(announcement).toHaveText("It's a draw.");
+  await expect(announcement).toHaveText("It's a draw!");
   await expect(announcement).toHaveAttribute("aria-hidden", "true");
   await expect(announcement.locator('[data-player="cat"] .player-mark')).toBeVisible();
   await expect(announcement.locator('[data-player="dog"] .player-mark')).toBeVisible();
@@ -198,7 +198,7 @@ test("shows the draw announcement with both players and clears it for a new roun
   expect(duration).toBeGreaterThanOrEqual(4500);
   expect(duration).toBeLessThanOrEqual(5500);
   await expect(announcement).toBeHidden();
-  await expect(page.getByRole("status")).toHaveText("It's a draw.");
+  await expect(page.getByRole("status")).toHaveText("It's a draw!");
 
   await page.getByRole("button", { name: "New Game" }).click();
   await expect(announcement).toHaveCount(0);

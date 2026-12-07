@@ -1,5 +1,7 @@
 # Paw-Tac-Toe
 
+[Play Paw-Tac-Toe on Vercel](https://paw-tac-toe.vercel.app/).
+
 Paw-Tac-Toe is a Cats vs. Dogs tic-tac-toe game built with Next.js, React, and TypeScript. Two players share a screen. Cats move first. When a player wins, the board highlights the winning tiles. **New Game** starts a fresh round at any time.
 
 The scoreboard tracks wins for both teams and draws. **New Game** keeps the scores. Use **Reset Scores** to clear the scores and keep playing the current round. Reloading the page starts a fresh round at zero.
