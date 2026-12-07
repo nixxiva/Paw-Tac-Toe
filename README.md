@@ -2,22 +2,31 @@
 
 [Play Paw-Tac-Toe on Vercel](https://paw-tac-toe.vercel.app/).
 
-Paw-Tac-Toe is a Cats vs. Dogs tic-tac-toe game built with Next.js, React, and TypeScript. Two players share a screen. Cats move first. When a player wins, the board highlights the winning tiles. **New Game** starts a fresh round at any time.
+Paw-Tac-Toe is a two-player tic-tac-toe game for a shared screen. Cats and Dogs take turns on a 3×3 board. Cats move first each round.
 
-The scoreboard tracks wins for both teams and draws. **New Game** keeps the scores. Use **Reset Scores** to clear the scores and keep playing the current round. Reloading the page starts a fresh round at zero.
+## Features
 
-Use **Theme** to switch between Moonlight Garden, Pixel Arcade, and Cozy Home during a round. The board, turn, and scores carry across theme changes. The page opens in Moonlight Garden each time you load it.
+- **Round results.** The board highlights winning tiles and shows a brief celebration. A full board without a winner shows a draw.
+- **Scoreboard.** Track each team's wins and the number of draws. **New Game** clears the board and keeps the scores. **Reset Scores** clears the scores and keeps the board.
+- **Three themes.** Switch between Moonlight Garden, Pixel Arcade, and Cozy Home during a round. The board, turn, and scores carry over. Reloading restores Moonlight Garden and starts a fresh match at zero.
+- **Responsive controls.** Play with a mouse, keyboard, or touch. The board has labeled buttons, turn and result messages update in a live status region, and animations respect reduced-motion settings.
+
+## Tech stack
+
+Next.js App Router, React, TypeScript, and plain CSS. The game runs in the browser. The production site is hosted on Vercel.
 
 ## Run locally
 
-Open the project folder in your editor. Use Node.js 24 or later and the pnpm version in `package.json`. Run these commands in the editor terminal.
+Use Node.js 24 or later and pnpm 11.25.0.
 
 ```sh
-pnpm install --store-dir .pnpm-store
+git clone https://github.com/nixxiva/Paw-Tac-Toe.git
+cd Paw-Tac-Toe
+pnpm install --frozen-lockfile --store-dir .pnpm-store
 pnpm dev
 ```
 
-Open [the local game](http://localhost:3000). Use the address printed in your terminal if port 3000 is busy.
+Open the address printed in your terminal. By default, the game is at [localhost:3000](http://localhost:3000).
 
 ## Run the checks
 
@@ -29,13 +38,26 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-The rules and scoring tests run in Node.js. Playwright starts the production build on port 3210 and checks keyboard play, touch play, score changes, theme switching, and responsive layout. The theme checks run against every option in the theme registry.
+The Node.js tests cover moves, round results, and scoring. Playwright starts the production build on port 3210 and checks keyboard and touch play, round resets, theme changes, and layout at phone, tablet, and desktop sizes.
 
-## Code layout
+## Architecture
 
-- `game/rules.ts` validates moves and calculates the result from the board.
-- `game/match.ts` updates the board and scores together when a round ends.
-- `app/game.tsx` renders the scoreboard, round status, and controls.
-- `app/themes.ts` defines the available themes and the default.
-- `app/themes.css` defines each theme's visual styles and artwork, which the shared layout uses.
-- `app/globals.css` defines the mobile-first layout.
+- The game rules validate moves and derive the next turn or round result from the board. [game/rules.ts](game/rules.ts)
+- The match reducer updates the board and scores together. The React `Game` component sends player actions to the reducer and renders the resulting state. [game/match.ts](game/match.ts) · [app/game.tsx](app/game.tsx)
+- The theme picker sets `data-theme` on the document root. CSS applies the selected theme while the current round stays in `Game`. [app/theme-picker.tsx](app/theme-picker.tsx) · [app/themes.css](app/themes.css)
+
+## Theme screenshots
+
+The same round is shown in all three themes.
+
+### Moonlight Garden
+
+![Moonlight Garden with glowing gold cat marks and violet dog marks](docs/screenshots/moonlight-garden.png)
+
+### Pixel Arcade
+
+![Pixel Arcade with cyan cat marks, pink dog marks, and a neon arcade background](docs/screenshots/pixel-arcade.png)
+
+### Cozy Home
+
+![Cozy Home with rust-colored cat marks and green dog marks in a sunlit room](docs/screenshots/cozy-home.png)
