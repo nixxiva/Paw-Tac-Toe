@@ -22,27 +22,27 @@ test("Cats start, and accepted moves alternate without changing the previous boa
   assert.deepEqual(getRoundStatus(secondMove), { kind: "playing", nextPlayer: "cat" });
 });
 
-const catWins: [string, number[]][] = [
-  ["the top row", [0, 3, 1, 4, 2]],
-  ["the middle row", [3, 0, 4, 1, 5]],
-  ["the bottom row", [6, 0, 7, 1, 8]],
-  ["the left column", [0, 1, 3, 2, 6]],
-  ["the middle column", [1, 0, 4, 2, 7]],
-  ["the right column", [2, 0, 5, 1, 8]],
-  ["the diagonal from the top left", [0, 1, 4, 2, 8]],
-  ["the diagonal from the top right", [2, 0, 4, 1, 6]],
+const catWins: [string, number[], number[]][] = [
+  ["the top row", [0, 3, 1, 4, 2], [0, 1, 2]],
+  ["the middle row", [3, 0, 4, 1, 5], [3, 4, 5]],
+  ["the bottom row", [6, 0, 7, 1, 8], [6, 7, 8]],
+  ["the left column", [0, 1, 3, 2, 6], [0, 3, 6]],
+  ["the middle column", [1, 0, 4, 2, 7], [1, 4, 7]],
+  ["the right column", [2, 0, 5, 1, 8], [2, 5, 8]],
+  ["the diagonal from the top left", [0, 1, 4, 2, 8], [0, 4, 8]],
+  ["the diagonal from the top right", [2, 0, 4, 1, 6], [2, 4, 6]],
 ];
 
-for (const [line, moves] of catWins) {
-  test("Cats can win on " + line, () => {
-    assert.deepEqual(getRoundStatus(playRound(...moves)), { kind: "won", winner: "cat" });
+for (const [line, moves, winningCells] of catWins) {
+  test("reports the winning cells for " + line, () => {
+    assert.deepEqual(getRoundStatus(playRound(...moves)), { kind: "won", winner: "cat", winningCells });
   });
 }
 
 test("Dogs can win, and no move is accepted after the win", () => {
   const board = playRound(0, 3, 1, 4, 8, 5);
 
-  assert.deepEqual(getRoundStatus(board), { kind: "won", winner: "dog" });
+  assert.deepEqual(getRoundStatus(board), { kind: "won", winner: "dog", winningCells: [3, 4, 5] });
   assert.equal(board[2], null);
   assert.equal(playMove(board, 2), board);
 });
@@ -53,7 +53,28 @@ test("a winning ninth move takes priority over a draw", () => {
 
   const board = playMove(beforeLastMove, 8);
   assert.equal(board.includes(null), false);
-  assert.deepEqual(getRoundStatus(board), { kind: "won", winner: "cat" });
+  assert.deepEqual(getRoundStatus(board), { kind: "won", winner: "cat", winningCells: [0, 4, 8] });
+});
+
+test("one move reports the cells from both winning diagonals in board order", () => {
+  const beforeLastMove = playRound(0, 1, 2, 3, 6, 5, 8, 7);
+  assert.deepEqual(getRoundStatus(beforeLastMove), { kind: "playing", nextPlayer: "cat" });
+
+  assert.deepEqual(getRoundStatus(playMove(beforeLastMove, 4)), {
+    kind: "won",
+    winner: "cat",
+    winningCells: [0, 2, 4, 6, 8],
+  });
+});
+
+test("a board with conflicting wins reports the first winner's cells", () => {
+  const status = getRoundStatus([
+    "dog", "dog", "dog",
+    "cat", "cat", "cat",
+    null, null, null,
+  ]);
+
+  assert.deepEqual(status, { kind: "won", winner: "dog", winningCells: [0, 1, 2] });
 });
 
 test("a full board with no winner is a draw", () => {
@@ -81,5 +102,5 @@ test("a fresh round clears all nine squares and returns the turn to Cats", () =>
 
   assert.deepEqual(freshBoard, [null, null, null, null, null, null, null, null, null]);
   assert.deepEqual(getRoundStatus(freshBoard), { kind: "playing", nextPlayer: "cat" });
-  assert.deepEqual(getRoundStatus(finishedBoard), { kind: "won", winner: "cat" });
+  assert.deepEqual(getRoundStatus(finishedBoard), { kind: "won", winner: "cat", winningCells: [0, 1, 2] });
 });

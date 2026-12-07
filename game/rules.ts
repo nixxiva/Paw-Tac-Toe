@@ -10,7 +10,7 @@ export type Board = readonly [
 
 export type RoundStatus =
   | { kind: "playing"; nextPlayer: Player }
-  | { kind: "won"; winner: Player }
+  | { kind: "won"; winner: Player; winningCells: readonly number[] }
   | { kind: "draw" };
 
 const winningLines = [
@@ -33,12 +33,27 @@ export function createBoard(): Board {
 }
 
 export function getRoundStatus(board: Board): RoundStatus {
+  let win: { winner: Player; cells: Set<number> } | undefined;
+
   for (const [first, second, third] of winningLines) {
     const player = board[first];
 
-    if (player !== null && player === board[second] && player === board[third]) {
-      return { kind: "won", winner: player };
+    if (player === null || player !== board[second] || player !== board[third]) {
+      continue;
     }
+
+    win ??= { winner: player, cells: new Set<number>() };
+    if (win.winner === player) {
+      win.cells.add(first).add(second).add(third);
+    }
+  }
+
+  if (win) {
+    return {
+      kind: "won",
+      winner: win.winner,
+      winningCells: [...win.cells].sort((left, right) => left - right),
+    };
   }
 
   const moveCount = board.filter((cell) => cell !== null).length;

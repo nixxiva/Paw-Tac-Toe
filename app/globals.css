@@ -221,6 +221,173 @@ body {
   box-shadow: var(--board-shadow);
 }
 
+.winner-announcement {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 100vw;
+  min-height: clamp(9rem, 24vw, 13rem);
+  justify-items: center;
+  gap: 0.4rem;
+  padding: clamp(1.15rem, 4vw, 2.75rem);
+  border: 3px solid var(--mark-color, var(--dog-color));
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--mark-color, var(--dog-color)) 46%, transparent), 0 0.6rem 2rem #0006;
+  color: var(--ink);
+  font: 700 clamp(2rem, 7vw, 4rem)/1.1 var(--title-font);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: winner-arrival 5s ease-out both;
+}
+
+.winner-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.winner-confetti span {
+  position: absolute;
+  top: -1rem;
+  width: 0.48rem;
+  height: 0.82rem;
+  background: var(--cat-color);
+  animation: confetti-fall 2.1s ease-in infinite;
+}
+
+.winner-confetti span:nth-child(1) { left: 5.2%; animation-delay: -0.00s; }
+.winner-confetti span:nth-child(2) { left: 10.4%; animation-delay: -0.16s; }
+.winner-confetti span:nth-child(3) { left: 15.600000000000001%; animation-delay: -0.32s; }
+.winner-confetti span:nth-child(4) { left: 20.8%; animation-delay: -0.48s; }
+.winner-confetti span:nth-child(5) { left: 26%; animation-delay: -0.64s; }
+.winner-confetti span:nth-child(6) { left: 31.200000000000003%; animation-delay: -0.80s; }
+.winner-confetti span:nth-child(7) { left: 36.4%; animation-delay: -0.96s; }
+.winner-confetti span:nth-child(8) { left: 41.6%; animation-delay: -1.12s; }
+.winner-confetti span:nth-child(9) { left: 46.800000000000004%; animation-delay: -1.28s; }
+.winner-confetti span:nth-child(10) { left: 52%; animation-delay: -1.44s; }
+.winner-confetti span:nth-child(11) { left: 57.2%; animation-delay: -1.60s; }
+.winner-confetti span:nth-child(12) { left: 62.400000000000006%; animation-delay: -1.76s; }
+.winner-confetti span:nth-child(13) { left: 67.60000000000001%; animation-delay: -1.92s; }
+.winner-confetti span:nth-child(14) { left: 72.8%; animation-delay: -2.08s; }
+.winner-confetti span:nth-child(15) { left: 78%; animation-delay: -2.24s; }
+.winner-confetti span:nth-child(16) { left: 83.2%; animation-delay: -2.40s; }
+.winner-confetti span:nth-child(17) { left: 88.4%; animation-delay: -2.56s; }
+.winner-confetti span:nth-child(18) { left: 93.60000000000001%; animation-delay: -2.72s; }
+
+.winner-confetti span:nth-child(3n) { background: var(--dog-color); }
+.winner-confetti span:nth-child(3n + 1) { background: var(--ink); }
+.winner-confetti span:nth-child(even) { border-radius: 50%; }
+.winner-confetti span:nth-child(n + 19) { top: auto; bottom: -1rem; animation-name: confetti-rise; }
+.winner-confetti span:nth-child(4n) { animation-name: confetti-drift-left; }
+.winner-confetti span:nth-child(5n) { animation-name: confetti-drift-right; }
+.winner-confetti span:nth-child(n + 19) { left: 3%; }
+.winner-confetti span:nth-child(4n + 19) { left: 25%; }
+.winner-confetti span:nth-child(4n + 20) { left: 50%; }
+.winner-confetti span:nth-child(4n + 21) { left: 75%; }
+.winner-confetti span:nth-child(4n + 22) { left: 95%; }
+
+.party-hat {
+  position: absolute;
+  top: 18%;
+  font-style: normal;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  animation: party-bounce 900ms ease-in-out infinite alternate;
+}
+.party-hat-left { left: 4%; }
+.party-hat-right { right: 4%; animation-delay: -450ms; }
+.party-hat-left::before { content: "🎉"; }
+.party-hat-right::before { content: "🥳"; }
+
+@keyframes confetti-fall {
+  from { transform: translateY(-0.5rem) rotate(0deg); }
+  to { transform: translateY(15rem) rotate(360deg); }
+}
+
+@keyframes confetti-rise {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(-15rem) rotate(-360deg); }
+}
+
+@keyframes confetti-drift-left {
+  from { transform: translate(5rem, -1rem) rotate(0deg); }
+  to { transform: translate(-5rem, 15rem) rotate(-360deg); }
+}
+
+@keyframes confetti-drift-right {
+  from { transform: translate(-5rem, -1rem) rotate(0deg); }
+  to { transform: translate(5rem, 15rem) rotate(360deg); }
+}
+
+@keyframes party-bounce {
+  from { transform: rotate(-15deg) scale(0.92); }
+  to { transform: rotate(15deg) scale(1.08); }
+}
+
+.winner-announcement .player-mark {
+  position: relative;
+  width: clamp(3.25rem, 13vw, 6.5rem);
+}
+
+.draw-players {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .draw-players {
+    animation: draw-greeting 1.2s ease-in-out 2;
+  }
+}
+
+@keyframes draw-greeting {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes winner-arrival {
+  0% {
+    transform: translate(calc(-50% + var(--winner-from-x, 0px)), calc(-50% + var(--winner-from-y, 0px))) scale(0.48);
+  }
+
+  16%, 90% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-announcement {
+    animation-name: winner-still;
+  }
+
+  .winner-confetti span,
+  .party-hat {
+    animation: none;
+  }
+}
+
+@keyframes winner-still {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+  }
+}
+
 .square,
 .game-actions button {
   min-width: 44px;
@@ -244,11 +411,35 @@ body {
   cursor: default;
 }
 
+.square[data-winning] {
+  position: relative;
+  border-color: var(--mark-color);
+  background: color-mix(in srgb, var(--mark-color) 24%, var(--page));
+  box-shadow: inset 0 0 0 3px var(--mark-color), 0 0 0.7rem color-mix(in srgb, var(--mark-color) 36%, transparent);
+}
+
 .square .player-mark {
   width: 76%;
   max-width: 7rem;
   max-height: 76%;
   filter: var(--tile-mark-filter);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .square[data-winning] .player-mark {
+    transform-origin: center;
+    animation: winning-mark-pulse 840ms ease-in-out 3;
+  }
+}
+
+@keyframes winning-mark-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.2);
+  }
 }
 
 .game-actions {

@@ -18,6 +18,12 @@ test("a Cat win counts once, even if another move is attempted", () => {
   assert.equal(matchReducer(won, { type: "move", index: 8 }), won);
 });
 
+test("a final move that completes two lines counts as one win", () => {
+  const won = playMoves(createMatch(), [0, 1, 2, 3, 6, 5, 8, 7, 4]);
+
+  assert.deepEqual(won.scores, { cat: 1, dog: 0, draw: 0 });
+});
+
 test("starting a new round keeps earlier scores and a Dog win adds to them", () => {
   const catWin = playMoves(createMatch(), [0, 3, 1, 4, 2]);
   const newRound = matchReducer(catWin, { type: "new-game" });
@@ -69,7 +75,7 @@ test("resetting scores after a win leaves the result in place without recounting
   const attemptedMove = playMoves(reset, [8]);
 
   assert.deepEqual(attemptedMove.board, won.board);
-  assert.deepEqual(getRoundStatus(attemptedMove.board), { kind: "won", winner: "cat" });
+  assert.deepEqual(getRoundStatus(attemptedMove.board), { kind: "won", winner: "cat", winningCells: [0, 1, 2] });
   assert.deepEqual(attemptedMove.scores, { cat: 0, dog: 0, draw: 0 });
 });
 
